@@ -147,6 +147,9 @@ class OnTheEtoroFiles(unittest.TestCase):
         # NVDA: $180.50 basis at 1.20 = 150.42, $160 at 1.25 = 128: a share loss
         self.assertEqual((by["NVDA"]["gain_eur"], by["NVDA"]["pot"]), (-22.42, "aktien"))
         self.assertEqual(doc["result"]["carry_aktien"], 22.42)
+        # the TSLA CFD (+$10 net of a $1 fee, closed 2026-05-02 at 1.25) is general-pot income
+        self.assertEqual((by["TSLA"]["type"], by["TSLA"]["pot"], by["TSLA"]["taxable_eur"]), ("cfd", "sonstige", 7.2))
+        self.assertEqual(doc["result"]["sonstige"], 7.2)
 
     def test_a_non_fifo_close_is_flagged(self):
         # a closed AAPL position opened 2026-04-01 while units bought 2025-09-15 are still held

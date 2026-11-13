@@ -134,6 +134,8 @@ class History(Base):
         self.assertEqual((nvda["proceeds"], nvda["basis"], nvda["gain"], nvda["short"]),
                          (160.0, 180.5, -20.5, -20.5))
         self.assertIn("leverage 5", out)
+        cfd = self.read(self.tax)["cfd_realized"]
+        self.assertEqual([(c["symbol"], c["gain"], c["leverage"]) for c in cfd], [("TSLA", 9.0, 5.0)])
         # running it again adds nothing
         quiet(etoro.main, ["history", fx("history.json"), "--tax-state", self.tax])
         self.assertEqual(len(self.read(self.tax)["realized"]), 2)

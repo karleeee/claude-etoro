@@ -304,6 +304,16 @@ def realized_rows(state, year, fx, dc, names, portfolio=None):
                 anniv = opened.replace(year=opened.year + 1, day=28)
             row["held_over_a_year"] = sold > anniv
         rows.append(row)
+    for r in (state or {}).get("cfd_realized", []):
+        if not str(r.get("date", "")).startswith(str(year)):
+            continue
+        # a CFD's result is capital income in the general pot (no Teilfreistellung), in EUR at
+        # the close date
+        gain = fx.to_eur(float(r.get("gain", 0)), r["date"])
+        rows.append({"date": str(r["date"])[:10], "symbol": str(r.get("symbol", "")).upper(), "type": "cfd",
+                     "pot": "sonstige", "proceeds_eur": None, "cost_eur": None,
+                     "gain_eur": round(gain, 2), "taxable_eur": round(gain, 2)})
+    rows.sort(key=lambda x: x["date"])
     return rows, notes
 
 

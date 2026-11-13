@@ -300,7 +300,17 @@ def _long_term(opened, closed):
     return closed > anniv
 
 
-def realized_rows(trades):
+def cfd_row(t, sym, direction, lev):
+    """A closed CFD (leveraged or short): kept apart from share sales. In Germany its result is
+    capital income in the general ("sonstige") pot; US rules treat it differently."""
+    gain = round(_f(t.get("netProfit")) - abs(_f(t.get("fees"))), 2)
+    return {"date": str(t["closeTime"])[:10], "symbol": sym, "direction": direction, "leverage": lev,
+            "opened": str(t.get("openTime") or "")[:10], "invested": _f(t.get("investment")),
+            "gain": gain, "fees": round(abs(_f(t.get("fees"))), 2), "source": "etoro",
+            "etoro_position_id": t.get("positionId")}
+
+
+def realized_rows(trades, cfds=None):
     out, skipped = [], []
     for t in trades:
         lev = _f(t.get("leverage"), 1.0)
@@ -310,7 +320,10 @@ def realized_rows(trades):
             skipped.append((sym, t.get("positionId"), "a copy-trading trade"))
             continue
         if direction != "long" or abs(lev - 1.0) > EPS:
-            skipped.append((sym, t.get("positionId"), "a %s CFD at leverage %g" % (direction, lev)))
+            if cfds is not None:
+                cfds.append(cfd_row(t, sym, direction, lev))
+            skipped.append((sym, t.get("positionId"), "a %s CFD at leverage %g, kept apart under "
+                                                      "cfd_realized" % (direction, lev)))
             continue
         invested = _f(t.get("investment"))
         fees = abs(_f(t.get("fees")))
@@ -337,8 +350,13 @@ def cmd_history(a):
         if "trades" not in doc:
             raise EtoroError("%s is not a get-my-trading-history response" % p)
         trades.extend(doc["trades"] or [])
-    rows, skipped = realized_rows(trades)
+    cfds = []
+    rows, skipped = realized_rows(trades, cfds)
     state = read_json(a.tax_state, "tax state", required=False) or {}
+    cfd_state = state.setdefault("cfd_realized", [])
+    cfd_known = {r.get("etoro_position_id") for r in cfd_state}
+    cfd_state.extend(r for r in cfds if r["etoro_position_id"] not in cfd_known)
+    cfd_state.sort(key=lambda r: str(r.get("date", "")))
     realized = state.setdefault("realized", [])
     known = {r.get("etoro_position_id") for r in realized if r.get("etoro_position_id") is not None}
     added = [r for r in rows if r["etoro_position_id"] not in known]

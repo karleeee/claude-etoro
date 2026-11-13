@@ -154,6 +154,10 @@ What it applies (private investor; shares and funds bought after 2008):
 - **Crypto** is a private sale (par. 23 EStG): tax free after one year,
   otherwise the personal income-tax rate with a 1,000 EUR Freigrenze. It is
   shown apart and kept out of the Abgeltungsteuer estimate.
+- **CFDs** (leveraged or short eToro positions) are capital income in the
+  general pot, with no Teilfreistellung. `/trader-etoro` history keeps them
+  under `cfd_realized` in `trader/state/tax.json`, and `year` counts them
+  (converted at the close date). They are never lots and never proposed.
 - **Dividends and interest** are not in the trade history: put this year's
   total (after Teilfreistellung for fund distributions) in
   `de.other_income_eur`. US dividends have 15 % US tax withheld, which is
