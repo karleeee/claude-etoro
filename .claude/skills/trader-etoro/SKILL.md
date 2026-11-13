@@ -86,6 +86,10 @@ that currency. Say so.
    by position id. trader-tax's wash-sale check then sees loss sales the
    user made on eToro.
 
+For German tax (`"tax_country": "DE"`), trader-tax also needs EUR/USD
+rates for every buy date: see "EUR/USD rates" in trader-tax's SKILL.md
+(eToro instrument 1, daily candles, `steuer.py fx`).
+
 ## Steps: instruments (before buying something new)
 
 Rebalance and budget need a price for every target, and the broker ticket

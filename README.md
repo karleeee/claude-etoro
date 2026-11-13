@@ -38,7 +38,7 @@ order stays a ticket that you place yourself in the eToro app, after
 | `/trader-screener` | Stock Screener | Unchanged. |
 | `/trader-risk` | Risk Manager | Unchanged. It checks orders against your synced eToro holdings. |
 | `/trader-broker` | Order Executor | **eToro mode.** Tickets give the instrument id, the amount at x1 and, for sells, the exact positions to close. They are blocked when an order is under eToro's minimum or not open-able. You place the order in eToro. |
-| `/trader-tax` | Tax Optimizer | **eToro lots.** Each position is a lot, so specific-lot sales are real. Closed eToro trades feed the wash-sale check. Harvest sells close exactly the losing positions. |
+| `/trader-tax` | Tax Optimizer | **German rules** (`"tax_country": "DE"`, the default here): Abgeltungsteuer + Soli (+ Kirchensteuer), Sparer-Pauschbetrag, FIFO, everything in EUR at eToro's EUR/USD rates, the share and other loss pots, Teilfreistellung for ETFs. Proposes filling your allowance and loss sales that cut this year's tax. US rules still there with `"US"`. |
 | `/trader-alerts` | Price Alerts | Unchanged. |
 | `/trader-rebalance` | Rebalancer | **eToro holdings.** Drift from your live eToro portfolio; sells become positions to close. |
 
@@ -49,7 +49,7 @@ order stays a ticket that you place yourself in the eToro app, after
 /trader-copycat         or your own targets in trader/targets.json
 /trader-etoro           instruments: ids, minimums and prices for targets you don't hold yet
 /trader-rebalance       the drift table, then proposals -> trader/orders.json
-/trader-tax             what each sell would realize (run /trader-etoro history first)
+/trader-tax             German tax: what each sell would realize in EUR (after /trader-etoro history)
 /trader-risk            PASS or BLOCK per order
 /trader-broker          one ticket, one yes; you place it in eToro; then sync again
 ```
@@ -60,9 +60,11 @@ order stays a ticket that you place yourself in the eToro app, after
   lists them as skipped; they are not rebalanced or treated as tax lots.
 - **Copy-trading positions** follow the trader you copy, so they are left out.
 - **Crypto and other eToro accounts** are not part of the stock plan.
-- **Tax rules are US federal.** If you are taxed somewhere else (the UK,
-  the EU, Australia), the lot and wash-sale arithmetic may not apply. Not
-  tax advice.
+- **Tax: Germany or the US only.** German mode covers a private investor's
+  shares and funds. It does not compute the Vorabpauschale (enter what was
+  taxed), does not track dividends (enter the total), and treats crypto
+  separately. eToro withholds no German tax: you declare everything in
+  Anlage KAP / KAP-INV. Not tax advice; ask a Steuerberater.
 
 ## Tests
 

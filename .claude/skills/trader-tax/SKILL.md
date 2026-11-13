@@ -9,7 +9,11 @@ description: >-
   writes harvest sells only as proposals. Not tax advice. Use when the user
   says "what are my gains", "cost basis", "tax lots", "tax-loss harvest",
   "what would selling cost me in tax", "short or long term", "wash sale", or
-  before selling anything.
+  before selling anything. With "tax_country": "DE" it applies German rules
+  instead (steuer.py): Abgeltungsteuer, Soli and Kirchensteuer, the
+  Sparer-Pauschbetrag, FIFO, every amount in EUR, the share and other loss
+  pots, Teilfreistellung for ETFs, Vorabpauschale; for "Steuern",
+  "Abgeltungsteuer", "Freibetrag ausschoepfen", "Verlustverrechnung".
 argument-hint: "[ticker]"
 ---
 
@@ -30,6 +34,15 @@ python3 "${CLAUDE_SKILL_DIR}/lots.py" harvest --min-loss 100     # candidates, w
 python3 "${CLAUDE_SKILL_DIR}/lots.py" harvest --min-loss 100 --write
 python3 "${CLAUDE_SKILL_DIR}/lots.py" wash KO                    # is buying KO today a wash sale?
 ```
+
+## Which rules: check `tax_country` first
+
+Read `trader/config.json`. If `"tax_country": "DE"` (this project's eToro
+example config), use **`steuer.py`** and the German section below for
+everything: never `lots.py`'s terms, wash-sale checks or `harvest`, which are
+US rules. With no `tax_country`, or `"US"`, use `lots.py` as described next.
+If the user is taxed somewhere else, say this tool does not cover that
+country.
 
 ## What it reads and writes
 
@@ -95,6 +108,90 @@ BAC-1 lot with its loss and "do not buy BAC again before" a date 31 days
 after the sale. If the user also has a BAC buy planned in `trader/orders.json`,
 it flags a wash sale instead of proposing the sell.
 
+## German rules (`"tax_country": "DE"`)
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/steuer.py" fx trader/etoro/eurusd.json   # EUR/USD rates first
+python3 "${CLAUDE_SKILL_DIR}/steuer.py" report --lots                 # open lots in EUR
+python3 "${CLAUDE_SKILL_DIR}/steuer.py" sell MU 0.5                   # FIFO result + effect on the year
+python3 "${CLAUDE_SKILL_DIR}/steuer.py" year                          # pots, allowance, estimated tax
+python3 "${CLAUDE_SKILL_DIR}/steuer.py" harvest --mode allowance      # fill the Pauschbetrag
+python3 "${CLAUDE_SKILL_DIR}/steuer.py" harvest --mode losses --write # losses that cut this year's tax
+```
+
+What it applies (private investor; shares and funds bought after 2008):
+
+- **Abgeltungsteuer** 25 % plus 5.5 % Soli on it, plus Kirchensteuer if
+  `de.church_tax_pct` is 8 or 9 (then tax = income / (4 + k)). It does give
+  an estimated amount here, because the flat rate makes it plain arithmetic.
+- **Sparer-Pauschbetrag** `de.allowance_eur`: 1,000 EUR, 2,000 EUR for a
+  joint return (Zusammenveranlagung). Ask which applies.
+- **No holding period** for shares and funds: no short or long term.
+- **FIFO is the law** (par. 20 (4) EStG): the oldest units count as sold,
+  whichever eToro position is closed. `sell` and `harvest` always use FIFO,
+  and their orders name the oldest positions so the eToro ticket closes
+  those. `year` flags a past eToro close that did not follow FIFO.
+- **EUR for everything.** Cost at the EUR/USD rate of the buy day, proceeds
+  at the rate of the sell day, so a dollar gain can be a euro loss. Rates
+  come from eToro's EUR/USD candles (see below), not the ECB.
+- **Two loss pots.** Losses from selling shares offset only gains from
+  shares; other losses (ETFs, funds) offset any capital income. Leftovers
+  carry forward (`de.carryforward_eur`, from last year's Verlustbescheinigung
+  or tax assessment). The share-loss restriction is under review at the
+  Federal Constitutional Court; until it rules, it applies.
+- **Teilfreistellung** for funds: equity fund (aktienfonds) 30 % of gains
+  and losses tax free, mixed fund 15 %, real estate fund 60 %, foreign real
+  estate 80 %. Instruments are typed from eToro's name (ETF, UCITS, iShares,
+  Vanguard and so on become aktienfonds). Show the user the guesses `report`
+  prints and set `de.asset_types` for anything wrong (a bond ETF is
+  `sonstiger_fonds`, 0 %).
+- **Vorabpauschale** on accumulating funds is taxed every January and
+  lowers the gain when you sell. The tool does not compute it (it needs the
+  Basiszins and start-of-year values); put the amounts already taxed in
+  `de.vorabpauschale_eur` per ticker and the sale gain is reduced pro rata.
+- **No wash-sale rule.** Selling and buying back is possible. If the user
+  plans to rebuy the same day, suggest asking a Steuerberater.
+- **Crypto** is a private sale (par. 23 EStG): tax free after one year,
+  otherwise the personal income-tax rate with a 1,000 EUR Freigrenze. It is
+  shown apart and kept out of the Abgeltungsteuer estimate.
+- **Dividends and interest** are not in the trade history: put this year's
+  total (after Teilfreistellung for fund distributions) in
+  `de.other_income_eur`. US dividends have 15 % US tax withheld, which is
+  credited in the return.
+
+eToro is a foreign broker: it withholds no German tax and a
+Freistellungsauftrag does not apply. Everything goes in the return:
+Anlage KAP (and Anlage KAP-INV for funds). Say so when it matters.
+
+### EUR/USD rates
+
+Before `report`, `sell`, `year` or `harvest`, `trader/fx.json` must cover
+every buy date. Count the days from the oldest lot or sale to today, then
+call `execute-read` with path
+`/api/v1/market-data/instruments/1/history/candles/desc/OneDay/<days + 10>`
+(instrument 1 is EUR/USD; at most 1000). Save the response verbatim to
+`trader/etoro/eurusd.json` and run `steuer.py fx` on it. For lots older than
+1000 days, add a second read with weekly candles only if the user accepts
+the lower precision. An account in EUR needs no rates.
+
+### German steps
+
+1. `/trader-etoro` sync and history, then the EUR/USD rates.
+2. `steuer.py year`: what is realized this year, the allowance left, the
+   estimated tax, losses carried in each pot.
+3. Before any sell: `steuer.py sell SYMBOL UNITS`.
+4. Harvest, two different jobs:
+   - **allowance** (Freibetrag ausschoepfen): late in the year, if
+     allowance is left, sell enough of a winner (FIFO) to realize that much
+     taxable gain tax free, and buy it back. Nothing is saved now; the
+     higher cost basis means less tax later. It writes the sell and the
+     buy-back.
+   - **losses**: only proposed when they cut this year's tax (there are
+     gains above the allowance in a pot the loss can offset). A share loss
+     against fund gains is not proposed: it would only carry forward.
+5. Only if the user wants them: `--write`, then `/trader-risk`, then
+   `/trader-broker`, one yes per order. Place the sell before the buy-back.
+
 ## What it never does
 
 It never files anything, never gives a tax rate or a tax bill, never tells
@@ -103,7 +200,8 @@ that it can see would be a wash sale.
 
 ## Safety
 
-- Not tax advice, and education and tooling, not financial advice. Check with a tax professional.
+- Not tax advice, and education and tooling, not financial advice. Check with a tax professional
+  (in Germany, a Steuerberater or Lohnsteuerhilfeverein).
 - Paper trading by default (`"paper": true`). Going live is the user's own decision, in their own config.
 - Nothing in this pack places an order except trader-broker, and only when all three hold: trader-risk
   passed that exact order today, the user typed an explicit yes for that one order in the chat, and the

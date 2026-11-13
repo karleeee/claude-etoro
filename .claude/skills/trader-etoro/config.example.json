@@ -13,5 +13,17 @@
   "allow_margin": false,
   "allow_short": false,
   "sec_user_agent": "Your Name you@example.com",
-  "note": "paper true = read and plan against the eToro virtual (demo) account. Set false yourself to use the real account."
+  "note": "paper true = read and plan against the eToro virtual (demo) account. Set false yourself to use the real account.",
+  "tax_country": "DE",
+  "de": {
+    "allowance_eur": 1000,
+    "church_tax_pct": 0,
+    "asset_types": {},
+    "carryforward_eur": {
+      "aktien": 0,
+      "sonstige": 0
+    },
+    "other_income_eur": 0,
+    "vorabpauschale_eur": {}
+  }
 }
