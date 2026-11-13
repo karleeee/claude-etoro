@@ -1,0 +1,4 @@
+# Your eToro account data, saved responses and trader state. Never commit it.
+/trader/
+__pycache__/
+*.pyc

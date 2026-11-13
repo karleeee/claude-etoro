@@ -1,0 +1,63 @@
+{
+ "account": "demo",
+ "statusCode": 200,
+ "accountCurrency": "USD",
+ "timestamp": "2026-11-13T15:00:02Z",
+ "holdings": [
+  {
+   "market": {
+    "instrumentId": 1111,
+    "symbol": "TSLA",
+    "name": "Tesla"
+   },
+   "invested": 500.0,
+   "units": 2.0,
+   "currentRate": 420.0,
+   "positionCount": 1,
+   "positions": [
+    {
+     "positionId": 900004,
+     "openTime": "2026-08-01T14:30:00.000",
+     "openRate": 250.0,
+     "currentRate": 420.0,
+     "units": 2.0,
+     "invested": 250.0,
+     "leverage": 2,
+     "direction": "long",
+     "pnl": 340.0
+    }
+   ]
+  },
+  {
+   "market": {
+    "instrumentId": 8999,
+    "symbol": "SIE.DE",
+    "name": "Siemens AG"
+   },
+   "invested": 200.0,
+   "value": 230.0,
+   "units": 2.0,
+   "currentRate": 100.0,
+   "positionCount": 1,
+   "positions": [
+    {
+     "positionId": 900007,
+     "openTime": "2026-04-01T08:00:00.000",
+     "openRate": 87.0,
+     "currentRate": 100.0,
+     "units": 2.0,
+     "invested": 200.0,
+     "pnl": 30.0,
+     "leverage": 1,
+     "direction": "long"
+    }
+   ]
+  }
+ ],
+ "page": {
+  "instrumentCount": 4,
+  "returned": 1,
+  "omitted": 0,
+  "complete": true
+ }
+}

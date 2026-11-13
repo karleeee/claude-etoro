@@ -1,0 +1,97 @@
+{
+ "statusCode": 200,
+ "instruments": [
+  {
+   "market": {
+    "instrumentId": 1001,
+    "symbol": "AAPL",
+    "name": "Apple"
+   },
+   "quote": {
+    "ask": 341.0,
+    "bid": 340.0,
+    "asOf": "2026-11-13T15:00:05Z"
+   },
+   "eligibility": {
+    "allowOpenPosition": true,
+    "minPositionExposure": 10,
+    "maxUnitsPerOrder": 5841,
+    "unitsQuantityType": "fractional",
+    "requiresW8Ben": true
+   }
+  },
+  {
+   "market": {
+    "instrumentId": 1002,
+    "symbol": "KO",
+    "name": "Coca-Cola"
+   },
+   "quote": {
+    "ask": 70.0,
+    "bid": 69.9,
+    "asOf": "2026-11-13T15:00:05Z"
+   },
+   "eligibility": {
+    "allowOpenPosition": true,
+    "minPositionExposure": 10,
+    "maxUnitsPerOrder": 9000,
+    "unitsQuantityType": "fractional",
+    "requiresW8Ben": true
+   }
+  },
+  {
+   "market": {
+    "instrumentId": 1003,
+    "symbol": "XYZ",
+    "name": "Closed Co"
+   },
+   "quote": {
+    "ask": 5.0,
+    "bid": 4.9,
+    "asOf": "2026-11-13T15:00:05Z"
+   },
+   "eligibility": {
+    "allowOpenPosition": false,
+    "minPositionExposure": 50,
+    "unitsQuantityType": "whole"
+   }
+  },
+  {
+   "market": {
+    "instrumentId": 1137,
+    "symbol": "NVDA",
+    "name": "NVIDIA Corporation"
+   },
+   "quote": {
+    "ask": 160.0,
+    "bid": 159.9,
+    "asOf": "2026-11-13T15:00:05Z"
+   },
+   "eligibility": {
+    "allowOpenPosition": true,
+    "minPositionExposure": 10,
+    "unitsQuantityType": "fractional"
+   }
+  },
+  {
+   "market": {
+    "instrumentId": 9001,
+    "symbol": "VOD.L",
+    "name": "Vodafone"
+   },
+   "quote": {
+    "ask": 72.5,
+    "bid": 72.4,
+    "asOf": "2026-11-13T15:00:05Z"
+   },
+   "eligibility": {
+    "allowOpenPosition": true,
+    "minPositionExposure": 10,
+    "unitsQuantityType": "fractional"
+   }
+  }
+ ],
+ "notFoundSymbols": [
+  "ZZZZ"
+ ]
+}

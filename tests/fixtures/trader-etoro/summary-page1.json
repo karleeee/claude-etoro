@@ -1,0 +1,83 @@
+{
+ "account": "demo",
+ "statusCode": 200,
+ "accountCurrency": "USD",
+ "timestamp": "2026-11-13T15:00:00Z",
+ "totals": {
+  "totalValue": 7000.0,
+  "availableCash": 1500.0,
+  "frozenCash": 0,
+  "balance": 1500.0,
+  "unrealizedPnl": 0,
+  "usedMargin": 5500.0
+ },
+ "holdings": [
+  {
+   "market": {
+    "instrumentId": 1001,
+    "symbol": "AAPL",
+    "name": "Apple"
+   },
+   "invested": 2250.0,
+   "units": 7.5,
+   "currentRate": 340.0,
+   "positionCount": 2,
+   "positions": [
+    {
+     "positionId": 900002,
+     "openTime": "2026-03-02T15:00:00.000",
+     "openRate": 300.0,
+     "currentRate": 340.0,
+     "units": 2.5,
+     "invested": 750.0,
+     "leverage": 1,
+     "direction": "long",
+     "pnl": 100.0
+    },
+    {
+     "positionId": 900001,
+     "openTime": "2025-09-15T14:30:00.000",
+     "openRate": 300.0,
+     "currentRate": 340.0,
+     "units": 5.0,
+     "invested": 1500.0,
+     "leverage": 1,
+     "direction": "long",
+     "pnl": 200.0
+    }
+   ]
+  },
+  {
+   "market": {
+    "instrumentId": 1137,
+    "symbol": "NVDA",
+    "name": "NVIDIA Corporation"
+   },
+   "invested": 1000.0,
+   "units": 5.0,
+   "currentRate": 160.0,
+   "positionCount": 1,
+   "positions": [
+    {
+     "positionId": 900003,
+     "openTime": "2026-06-10T14:30:00.000",
+     "openRate": 200.0,
+     "currentRate": 160.0,
+     "units": 5.0,
+     "invested": 1000.0,
+     "leverage": 1,
+     "direction": "long",
+     "pnl": -200.0
+    }
+   ]
+  }
+ ],
+ "page": {
+  "instrumentCount": 4,
+  "returned": 2,
+  "omitted": 1,
+  "complete": false,
+  "next": "c1.fixture"
+ },
+ "pendingOrders": []
+}

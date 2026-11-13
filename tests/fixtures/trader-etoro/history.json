@@ -1,0 +1,10 @@
+{"account":"demo","statusCode":200,"minDate":"2026-01-01","page":1,"pageSize":50,"hasMore":false,"trades":[
+ {"positionId":800001,"market":{"instrumentId":1137,"symbol":"NVDA","name":"NVIDIA Corporation"},"direction":"long","leverage":1,"units":1.0,
+  "openTime":"2026-02-05T18:54:02.683Z","openRate":180.0,"closeTime":"2026-11-02T14:03:36.313Z","closeRate":160.0,
+  "investment":180.0,"initialInvestment":180.0,"fees":-0.5,"netProfit":-20.0,"isMirrorTrade":false},
+ {"positionId":800002,"market":{"instrumentId":1001,"symbol":"AAPL","name":"Apple"},"direction":"long","leverage":1,"units":1.0,
+  "openTime":"2025-01-10T15:00:00Z","openRate":200.0,"closeTime":"2026-04-01T15:00:00Z","closeRate":250.0,
+  "investment":200.0,"initialInvestment":200.0,"fees":0,"netProfit":50.0,"isMirrorTrade":false},
+ {"positionId":800003,"market":{"instrumentId":1111,"symbol":"TSLA","name":"Tesla"},"direction":"long","leverage":5,"units":1.0,
+  "openTime":"2026-05-01T15:00:00Z","openRate":200.0,"closeTime":"2026-05-02T15:00:00Z","closeRate":210.0,
+  "investment":40.0,"initialInvestment":40.0,"fees":-1.0,"netProfit":10.0,"isMirrorTrade":false}]}
